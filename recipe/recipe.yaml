@@ -13,8 +13,16 @@ source:
   sha256: 5e60251d32ced5598972e4d5e06a2f044341f9291402551a3f6f0ec44f9299b0
 
 build:
-  number: 0
-  script: ${{ PYTHON }} -m pip install . -vv
+  number: 1
+  script:
+    # cmake 4.5 FindPython rejects free-threaded Python when cross-compiling
+    # with CMP0190=OLD; NEW + a no-op emulator lets it query crossenv's python
+    - if: build_platform != target_platform
+      then: |
+        ${{ PYTHON }} -m pip install . -vv \
+          -Ccmake.define.CMAKE_POLICY_DEFAULT_CMP0190=NEW \
+          -Ccmake.define.CMAKE_CROSSCOMPILING_EMULATOR=/usr/bin/env
+      else: ${{ PYTHON }} -m pip install . -vv
 
 requirements:
   build:
